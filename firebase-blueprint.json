@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "Shop": {
+      "title": "Shop",
+      "description": "Information about a physical shop location.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the shop."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the shop."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the shop."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The latitude coordinate of the shop."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The longitude coordinate of the shop."
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An array of photo URLs for the shop."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The contact phone number."
+        },
+        "guideText": {
+          "type": "string",
+          "description": "Helpful text guiding the customer to the shop (e.g., 'Next to the big oak tree')."
+        },
+        "uid": {
+          "type": "string",
+          "description": "The user ID of the shop owner."
+        }
+      },
+      "required": ["name", "latitude", "longitude", "uid"]
+    }
+  },
+  "firestore": {
+    "shops/{shopId}": {
+      "schema": "Shop",
+      "description": "Stores shop information. The shopId is the same as the owner's uid."
+    }
+  }
+}

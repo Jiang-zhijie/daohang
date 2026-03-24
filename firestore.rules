@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: shops
+    // Document ID: default (single shop mode)
+    // Fields:
+    //   - name: string (required, max 100 chars)
+    //   - description: string (optional, max 500 chars)
+    //   - address: string (optional, max 200 chars)
+    //   - latitude: number (required, between -90 and 90)
+    //   - longitude: number (required, between -180 and 180)
+    //   - photos: list of strings (optional, max 10 items, max 500 chars per URL)
+    //   - phone: string (optional, max 20 chars)
+    //   - guideText: string (optional, max 1000 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+    
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidPhotosList() {
+      let photos = request.resource.data.photos;
+      return !('photos' in request.resource.data) || 
+             (photos is list && photos.size() <= 10);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    
+    function isValidShop() {
+      let data = request.resource.data;
+      return hasRequiredFields(['name', 'latitude', 'longitude']) &&
+             data.keys().hasOnly(['name', 'description', 'address', 'latitude', 'longitude', 'photos', 'phone', 'guideText']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             isValidOptionalString('description', 0, 500) &&
+             isValidOptionalString('address', 0, 200) &&
+             isValidOptionalString('phone', 0, 20) &&
+             isValidOptionalString('guideText', 0, 1000) &&
+             isValidPhotosList();
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /shops/default {
+      // Allow anyone to read the shop info
+      allow read: if true;
+      
+      // Allow anyone to write to the default shop (since login is removed)
+      // but still validate the data structure to prevent abuse
+      allow create, update: if isValidShop();
+      allow delete: if false;
+    }
+  }
+}

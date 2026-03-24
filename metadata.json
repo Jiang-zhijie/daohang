@@ -1,0 +1,5 @@
+{
+  "name": "Shop Finder (店铺助手)",
+  "description": "帮助顾客快速定位并找到您的店铺，提供精准导航和实景参考。",
+  "requestFramePermissions": ["geolocation"]
+}
